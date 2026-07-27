@@ -1,0 +1,57 @@
+@Play.Catalog.Service_HostAddress = https://localhost:5001
+
+### Create a new item
+POST {{Play.Catalog.Service_HostAddress}}/items
+Content-Type: application/json
+
+{
+  "name": "Sample Item",
+  "description": "A sample catalog item 1",
+  "price": 19.99
+}
+
+###
+
+### Get all items
+GET {{Play.Catalog.Service_HostAddress}}/items
+Accept: application/json
+
+###
+
+### Get an item by id
+# Replace {{itemId}} with the actual item id returned from the create request
+GET {{Play.Catalog.Service_HostAddress}}/items/73e92c1a-711f-486b-a3e9-3f4d96cfbf30
+Accept: application/json
+
+###
+
+### Update an existing item
+# Replace {{itemId}} with the actual item id
+PUT {{Play.Catalog.Service_HostAddress}}/items/73e92c1a-711f-486b-a3e9-3f4d96cfbf30
+Content-Type: application/json
+
+{
+  "name": "Updated Item",
+  "description": "Updated catalog item description",
+  "price": 24.99
+}
+
+###
+
+### Delete an item
+# Replace {{itemId}} with the actual item id
+DELETE {{Play.Catalog.Service_HostAddress}}/items/73e92c1a-711f-486b-a3e9-3f4d96cfbf30
+
+###
+
+### Create a new item
+POST {{Play.Catalog.Service_HostAddress}}/items
+Content-Type: application/json
+
+{
+  "name": "",
+  "description": "Testing validator",
+  "price": -519.99
+}
+
+###

@@ -1,1 +1,5 @@
-<Solution />
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Play.Catalog.Service/Play.Catalog.Service.csproj" />
+  </Folder>
+</Solution>
