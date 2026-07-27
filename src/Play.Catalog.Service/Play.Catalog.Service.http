@@ -1,5 +1,8 @@
 @Play.Catalog.Service_HostAddress = https://localhost:5001
 
+# Set this to an id returned by the "Create a new item" request below.
+@itemId = 73e92c1a-711f-486b-a3e9-3f4d96cfbf30
+
 ### Create a new item
 POST {{Play.Catalog.Service_HostAddress}}/items
 Content-Type: application/json
@@ -19,15 +22,13 @@ Accept: application/json
 ###
 
 ### Get an item by id
-# Replace {{itemId}} with the actual item id returned from the create request
-GET {{Play.Catalog.Service_HostAddress}}/items/73e92c1a-711f-486b-a3e9-3f4d96cfbf30
+GET {{Play.Catalog.Service_HostAddress}}/items/{{itemId}}
 Accept: application/json
 
 ###
 
 ### Update an existing item
-# Replace {{itemId}} with the actual item id
-PUT {{Play.Catalog.Service_HostAddress}}/items/73e92c1a-711f-486b-a3e9-3f4d96cfbf30
+PUT {{Play.Catalog.Service_HostAddress}}/items/{{itemId}}
 Content-Type: application/json
 
 {
@@ -39,12 +40,11 @@ Content-Type: application/json
 ###
 
 ### Delete an item
-# Replace {{itemId}} with the actual item id
-DELETE {{Play.Catalog.Service_HostAddress}}/items/73e92c1a-711f-486b-a3e9-3f4d96cfbf30
+DELETE {{Play.Catalog.Service_HostAddress}}/items/{{itemId}}
 
 ###
 
-### Create a new item
+### Create an invalid item (expects 400 from ValidationBehavior: empty name, non-positive price)
 POST {{Play.Catalog.Service_HostAddress}}/items
 Content-Type: application/json
 
