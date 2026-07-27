@@ -1,10 +1,20 @@
 
 using FluentValidation;
 using MediatR;
+using Microsoft.Extensions.Options;
+using MongoDB.Bson;
+using MongoDB.Bson.Serialization;
+using MongoDB.Bson.Serialization.Serializers;
+using MongoDB.Driver;
+using Play.Catalog.Service;
 using Play.Catalog.Service.Entities;
 using Play.Catalog.Service.Features.Items;
 using Play.Catalog.Service.Repositories;
 using Play.Catalog.Service.Features;
+
+// Store/compare Guids as strings so raw Guid filter values (e.g. Eq("_id", id))
+// match the string-represented _id and don't throw under MongoDB.Driver 3.x.
+BsonSerializer.RegisterSerializer(new GuidSerializer(BsonType.String));
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,7 +30,30 @@ builder.Services.AddMediatR(cfg =>
 });
 
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
-builder.Services.AddSingleton<IRepository<Item>, InMemRepository<Item>>();
+// builder.Services.AddSingleton<IRepository<Item>, InMemRepository<Item>>();
+
+builder.Services.Configure<MongoDbSettings>(
+    builder.Configuration.GetSection(nameof(MongoDbSettings)));
+
+builder.Services.AddSingleton<IMongoClient>(sp =>
+{
+    var settings = sp.GetRequiredService<IOptions<MongoDbSettings>>().Value;
+    return new MongoClient(settings.ConnectionString);
+});
+
+builder.Services.AddSingleton<IMongoDatabase>(sp =>
+{
+    var settings = sp.GetRequiredService<IOptions<MongoDbSettings>>().Value;
+    var client = sp.GetRequiredService<IMongoClient>();
+    return client.GetDatabase(settings.DatabaseName);
+});
+
+builder.Services.AddSingleton<IRepository<Item>>(sp =>
+{
+    var database = sp.GetRequiredService<IMongoDatabase>();
+    var collection = database.GetCollection<Item>("items");
+    return new MongoRepository<Item>(collection);
+});
 
 var app = builder.Build();
 // Configure the HTTP request pipeline.
